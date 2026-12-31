@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>SECRET CINEMA</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">SECRET<span>CINEMA</span></a>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#movies">Movies</a>
+    <a href="#series">TV Series</a>
+    <a href="#search">Search</a>
+  </nav>
+  <div class="account">
+    <a class="admin-link hidden" id="adminLink" href="#admin">ADD CONTENT</a>
+    <button class="outline" id="accountButton" onclick="showAuth()">Login</button>
+    <button class="outline hidden" id="logoutButton" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<main>
+<section id="home" class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">YOUR PERSONAL CINEMA</span>
+    <h1>Discover your<br><span>next obsession.</span></h1>
+    <p>Explore movies and series from around the world.</p>
+    <a class="primary" href="#movies">Explore Movies</a>
+  </div>
+</section>
+
+<section id="movies" class="section">
+  <div class="section-heading"><div><span class="eyebrow">EXPLORE</span><h2>Trending Movies</h2></div><span class="muted">Popular this week</span></div>
+  <div id="trendingMovies" class="movie-grid"><p class="muted">Loading movies...</p></div>
+</section>
+
+<section class="section">
+  <div class="section-heading"><div><span class="eyebrow">TOP PICKS</span><h2>Popular Movies</h2></div></div>
+  <div id="popularMovies" class="movie-grid"><p class="muted">Loading...</p></div>
+</section>
+
+<section id="series" class="section">
+  <div class="section-heading"><div><span class="eyebrow">BINGE-WORTHY</span><h2>Trending TV Series</h2></div></div>
+  <div id="trendingTV" class="movie-grid"><p class="muted">Loading series...</p></div>
+</section>
+
+<section id="search" class="section">
+  <div class="section-heading"><div><span class="eyebrow">FIND YOUR FAVORITE</span><h2>Search Cinema</h2></div></div>
+  <form id="searchForm" class="search-form">
+    <input id="searchInput" placeholder="Search movies or TV series..." required>
+    <select id="searchType"><option value="multi">All</option><option value="movie">Movies</option><option value="tv">TV Series</option></select>
+    <button class="primary" type="submit">Search</button>
+  </form>
+  <div id="searchResults" class="movie-grid"></div>
+</section>
+
+<section id="details" class="section hidden">
+  <button class="outline" onclick="goHome()">← Back</button>
+  <div id="detailContent"></div>
+</section>
+
+<section id="auth" class="section auth-section hidden">
+  <div class="auth-card">
+    <span class="eyebrow">WELCOME TO YOUR WORLD</span>
+    <h2 id="authTitle">Login</h2>
+    <form id="authForm">
+      <input id="authUsername" placeholder="Username" class="hidden">
+      <input id="authEmail" type="email" placeholder="Email address" required>
+      <input id="authPassword" type="password" placeholder="Password (minimum 8 characters)" required minlength="8">
+      <button class="primary full" id="authSubmit">Login</button>
+    </form>
+    <p id="authMessage" class="muted"></p>
+    <button class="text-button" id="authToggle" onclick="toggleAuthMode()">Create an account</button>
+  </div>
+</section>
+
+<section id="admin" class="section hidden">
+  <span class="eyebrow">CONTROL CENTER</span>
+  <h2>ADD CONTENT</h2>
+  <p class="muted">Add a movie or TV series to your curated catalog.</p>
+  <form id="adminForm" class="admin-form">
+    <input id="contentTitle" placeholder="Content title" required maxlength="250">
+    <select id="contentType"><option value="movie">Movie</option><option value="tv">TV Series</option></select>
+    <input id="contentTmdb" type="number" placeholder="TMDB ID (optional)">
+    <input id="contentDate" placeholder="Release date (YYYY-MM-DD)">
+    <input id="contentPoster" placeholder="Poster path or image URL">
+    <input id="contentBackdrop" placeholder="Backdrop path or image URL">
+    <input id="contentRating" type="number" min="0" max="10" step="0.1" placeholder="Rating (0-10)">
+    <textarea id="contentOverview" placeholder="Description"></textarea>
+    <label class="check"><input id="contentFeatured" type="checkbox"> Feature this content</label>
+    <button class="primary">Add to catalog</button>
+  </form>
+  <p id="adminMessage" class="muted"></p>
+  <h2>Your Catalog</h2>
+  <div id="adminCatalog"></div>
+</section>
+</main>
+
+<footer><a class="brand" href="/">SECRET<span>CINEMA</span></a><p>Discover stories. Explore worlds.</p><small>Movie information and images provided by TMDB.</small></footer>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

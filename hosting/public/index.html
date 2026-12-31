@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>SECRET CINEMA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#f5f5f5;font-family:Arial,sans-serif}
+header{height:68px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:#111;position:sticky;top:0;z-index:10;border-bottom:1px solid #292929}
+.logo{font-size:22px;font-weight:900;letter-spacing:3px;color:#d9b45b}
+nav{display:flex;gap:20px}
+nav a{color:#ddd;text-decoration:none;font-size:14px}
+button{cursor:pointer;border:0;border-radius:5px;padding:11px 17px;font-weight:bold}
+.gold{background:#d9b45b;color:#111}
+.dark{background:#292929;color:white}
+.hero{padding:75px 7%;background:linear-gradient(90deg,#090909 20%,#090909bb),linear-gradient(0deg,#090909,#242018);min-height:290px;display:flex;align-items:center}
+.hero h1{font-size:clamp(32px,6vw,58px);margin:0 0 12px}
+.hero p{color:#bbb;max-width:550px;line-height:1.6}
+section{padding:25px 5%}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h2{font-size:21px}
+input,select{background:#1b1b1b;border:1px solid #444;color:white;padding:12px;border-radius:5px;max-width:100%}
+#search{width:min(330px,100%)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.filters button{background:#222;color:#ddd}
+.filters button.active{background:#d9b45b;color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:17px}
+.movie{background:#151515;border:1px solid #282828;border-radius:8px;overflow:hidden;cursor:pointer;transition:.2s}
+.movie:hover{transform:translateY(-4px);border-color:#d9b45b}
+.poster{width:100%;aspect-ratio:2/3;object-fit:cover;background:#242424;display:block}
+.movie-info{padding:11px}
+.movie-info strong{display:block;font-size:14px}
+.movie-info small{color:#aaa;display:block;margin-top:7px}
+.empty{color:#999;padding:25px 0}
+footer{text-align:center;padding:35px;color:#777;border-top:1px solid #222;margin-top:35px}
+.overlay{position:fixed;inset:0;background:#000e;z-index:30;display:none;overflow:auto;padding:20px}
+.dialog{background:#151515;border:1px solid #444;border-radius:10px;max-width:850px;margin:25px auto;padding:20px}
+.close{float:right;background:#333;color:white}
+.player{width:100%;aspect-ratio:16/9;background:#000;margin:15px 0}
+.player iframe,.player video{width:100%;height:100%;border:0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formgrid input,.formgrid select{width:100%}
+.formgrid .wide{grid-column:1/-1}
+.admin-list{display:grid;gap:8px;margin-top:20px}
+.admin-row{background:#222;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.hidden{display:none!important}
+@media(max-width:600px){header{padding:0 4%}nav{gap:10px}nav a{font-size:12px}.hero{padding:50px 6%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">SECRET CINEMA</div>
+<nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#admin">Admin</a></nav>
+</header>
+<div class="hero" id="home"><div>
+<p style="color:#d9b45b;font-weight:bold;letter-spacing:3px">YOUR ENTERTAINMENT WORLD</p>
+<h1>Unlimited Cinema.</h1>
+<p>Discover movies and TV series. Watch through authorized video providers with subtitle support.</p>
+<button class="gold" onclick="document.querySelector('#movies').scrollIntoView()">Explore Library</button>
+</div></div>
+<section id="movies">
+<div class="section-head"><h2>Explore Movies & Series</h2><input id="search" placeholder="Search titles..." oninput="render()"></div>
+<div class="filters" id="filters">
+<button class="active" onclick="setCategory('All',this)">All</button>
+<button onclick="setCategory('Movie',this)">Movies</button>
+<button onclick="setCategory('Series',this)">Series</button>
+<button onclick="setCategory('Action',this)">Action</button>
+<button onclick="setCategory('Drama',this)">Drama</button>
+<button onclick="setCategory('Anime',this)">Anime</button>
+</div>
+<div class="grid" id="grid"></div>
+<p id="empty" class="empty hidden">No titles found. Add movies from Admin.</p>
+</section>
+<section id="series"><h2>TV Series</h2><p style="color:#999">Series and episode support is available through the Admin library.</p><div id="series-list" class="grid"></div></section>
+<section id="admin">
+<div class="section-head"><h2>Content Management</h2><button class="gold" onclick="adminLogin()">Admin Panel</button></div>
+<p style="color:#999">Manage your movie and series catalogue.</p>
+</section>
+<footer>© 2026 SECRET CINEMA · Use authorized video sources only.</footer>
+
+<div class="overlay" id="playerModal" onclick="if(event.target===this)closePlayer()">
+<div class="dialog"><button class="close" onclick="closePlayer()">Close ✕</button><h2 id="playTitle">Player</h2><div class="player" id="playerBox"></div><p id="playDescription" style="color:#aaa"></p><p style="color:#d9b45b">Choose Sinhala or English subtitles using the player controls when available.</p></div>
+</div>
+
+<div class="overlay" id="adminModal" onclick="if(event.target===this)closeAdmin()">
+<div class="dialog"><button class="close" onclick="closeAdmin()">Close ✕</button><h2>Admin Dashboard</h2>
+<p style="color:#aaa">Add a movie or series to this browser's local catalogue.</p>
+<div class="formgrid">
+<input id="title" placeholder="Movie / Series title">
+<select id="type"><option>Movie</option><option>Series</option></select>
+<input id="genre" placeholder="Genre e.g. Action">
+<input id="year" placeholder="Year">
+<input id="poster" class="wide" placeholder="Poster image URL">
+<select id="provider"><option value="youtube">YouTube video ID or URL</option><option value="mp4">Direct MP4 URL</option></select>
+<input id="video" class="wide" placeholder="Video ID or URL">
+<input id="sinSub" class="wide" placeholder="Sinhala subtitle URL (.vtt)">
+<input id="engSub" class="wide" placeholder="English subtitle URL (.vtt)">
+<textarea id="description" class="wide" placeholder="Description" style="background:#1b1b1b;color:white;padding:12px;border:1px solid #444;border-radius:5px;min-height:75px"></textarea>
+<button class="gold wide" onclick="addMovie()">Add to Catalogue</button>
+</div>
+<h3>Saved Titles</h3><div class="admin-list" id="adminList"></div>
+</div>
+</div>
+<script>
+const KEY='secretCinemaCatalogueV1';
+let titles=JSON.parse(localStorage.getItem(KEY)||'[]');
+let category='All';
+function save(){localStorage.setItem(KEY,JSON.stringify(titles));render();adminRender()}
+function setCategory(c,b){category=c;document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const shown=titles.filter(x=>(category==='All'||x.type===category||x.genre.toLowerCase()===category.toLowerCase())&&(x.title.toLowerCase().includes(q)||x.genre.toLowerCase().includes(q)));
+ const card=x=>`<article class="movie" onclick="playTitle('${x.id}')"><img class="poster" src="${safe(x.poster)||'https://placehold.co/400x600/181818/d9b45b?text=SECRET+CINEMA'}" onerror="this.src='https://placehold.co/400x600/181818/d9b45b?text=SECRET+CINEMA'"><div class="movie-info"><strong>${safe(x.title)}</strong><small>${safe(x.type)} · ${safe(x.year)} · ${safe(x.genre)}</small></div></article>`;
+ document.getElementById('grid').innerHTML=shown.map(card).join('');
+ document.getElementById('empty').classList.toggle('hidden',shown.length>0);
+ document.getElementById('series-list').innerHTML=titles.filter(x=>x.type==='Series').map(card).join('');
+}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addMovie(){
+ const title=document.getElementById('title').value.trim(),video=document.getElementById('video').value.trim();
+ if(!title||!video){alert('Title and video source are required.');return}
+ titles.push({id:String(Date.now()),title,type:document.getElementById('type').value,genre:document.getElementById('genre').value,year:document.getElementById('year').value,poster:document.getElementById('poster').value,provider:document.getElementById('provider').value,video,sinSub:document.getElementById('sinSub').value,engSub:document.getElementById('engSub').value,description:document.getElementById('description').value});
+ save();['title','genre','year','poster','video','sinSub','engSub','description'].forEach(id=>document.getElementById(id).value='');alert('Added to this browser catalogue.');
+}
+function playTitle(id){
+ const x=titles.find(t=>t.id===id);if(!x)return;
+ document.getElementById('playTitle').textContent=x.title;
+ document.getElementById('playDescription').textContent=x.description||'';
+ let box=document.getElementById('playerBox');box.innerHTML='';
+ if(x.provider==='youtube'){
+ let v=x.video;let m=v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);let videoId=m?m[1]:v;
+ let f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(videoId)+'?autoplay=1&rel=0';f.allow='accelerometer;autoplay;encrypted-media;picture-in-picture';f.allowFullscreen=true;box.appendChild(f);
+ }else{
+ let v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.src=x.video;
+ if(x.sinSub){let t=document.createElement('track');t.kind='subtitles';t.label='Sinhala';t.srclang='si';t.src=x.sinSub;v.appendChild(t)}
+ if(x.engSub){let t=document.createElement('track');t.kind='subtitles';t.label='English';t.srclang='en';t.src=x.engSub;v.appendChild(t)}
+ box.appendChild(v);
+ }
+ document.getElementById('playerModal').style.display='block';
+}
+function closePlayer(){document.getElementById('playerModal').style.display='none';document.getElementById('playerBox').innerHTML=''}
+function adminLogin(){
+ let pin=prompt('Enter admin access PIN (prototype default: 2468)');
+ if(pin!=='2468'){alert('Access denied.');return}
+ document.getElementById('adminModal').style.display='block';adminRender()
+}
+function closeAdmin(){document.getElementById('adminModal').style.display='none'}
+function adminRender(){
+ document.getElementById('adminList').innerHTML=titles.map(x=>`<div class="admin-row"><span>${safe(x.title)} (${safe(x.type)})</span><button class="dark" onclick="removeMovie('${x.id}')">Delete</button></div>`).join('')||'<p style="color:#999">No titles added yet.</p>';
+}
+function removeMovie(id){if(confirm('Delete this title?')){titles=titles.filter(x=>x.id!==id);save()}}
+render();
+</script>
+</body>
+</html>

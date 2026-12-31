@@ -1,0 +1,10 @@
+{
+  "name": "SECRET CINEMA",
+  "short_name": "SECRET CINEMA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "description": "Movies and TV Series Streaming Platform",
+  "icons": []
+}

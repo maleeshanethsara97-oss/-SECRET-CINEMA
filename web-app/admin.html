@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>SECRET CINEMA | Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 5%;background:#151515;border-bottom:1px solid #44351d;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#d6ad55;font-weight:900;letter-spacing:2px}
+main{max-width:850px;margin:25px auto;padding:0 16px}
+.panel{background:#171717;border:1px solid #44351d;border-radius:12px;padding:22px;margin:18px 0}
+h2{color:#d6ad55}input,select,textarea{width:100%;padding:12px;margin:7px 0 15px;background:#222;color:white;border:1px solid #555;border-radius:5px}
+label{color:#bbb;font-size:13px}button{padding:11px 16px;background:#d6ad55;border:0;border-radius:5px;font-weight:bold;margin:5px;cursor:pointer}
+.secondary{background:#333;color:white}.danger{background:#8b2929;color:white}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}
+.hidden{display:none!important}.item{padding:12px;border-bottom:1px solid #444;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#status{color:#d6ad55;overflow-wrap:anywhere}
+a{color:#d6ad55}
+@media(max-width:550px){.row{display:block}.item{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="logo">SECRET CINEMA / ADMIN</div><a href="/">Main Website</a></header>
+<main>
+<div class="panel">
+<h2>Administrator Login</h2>
+<p id="status">Sign in using your existing Firebase account.</p>
+<div id="login">
+<label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn">Sign In</button>
+</div>
+<div id="dashboard" class="hidden">
+<button class="secondary" id="logoutBtn">Sign Out</button>
+<h2>Add Movie / Series</h2>
+<label>Title</label><input id="title" placeholder="Movie or series name">
+<div class="row">
+<div><label>Type</label><select id="type"><option>Movie</option><option>Series</option></select></div>
+<div><label>Category</label><select id="genre"><option>Action</option><option>Drama</option><option>Comedy</option><option>Horror</option><option>Romance</option><option>Adventure</option><option>Other</option></select></div>
+</div>
+<label>Poster URL</label><input id="poster" placeholder="https://...">
+<label>Video URL (YouTube or authorized MP4)</label><input id="video" placeholder="https://...">
+<label>Sinhala VTT subtitle URL</label><input id="si" placeholder="https://.../sinhala.vtt">
+<label>English VTT subtitle URL</label><input id="en" placeholder="https://.../english.vtt">
+<label>Description</label><textarea id="description" rows="3"></textarea>
+<label>Episodes JSON (for series)</label>
+<textarea id="episodes" rows="5" placeholder='[{"season":1,"episode":1,"title":"Episode 1","video":"https://...mp4","si":"","en":""}]'></textarea>
+<label><input id="published" type="checkbox" checked style="width:auto"> Publish title</label>
+<button id="saveBtn">Save Title</button>
+<h2>Manage Catalogue</h2>
+<div id="catalogue">Loading...</div>
+</div>
+</div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {getFirestore,collection,getDocs,addDoc,deleteDoc,doc} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+
+const ADMIN_UID="OjgfW802TGQDjJd2XXO8mHd04UE2";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let admin=false;
+function status(s){$("status").textContent=s}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+onAuthStateChanged(auth,async user=>{
+ admin=!!user&&user.uid===ADMIN_UID;
+ $("login").classList.toggle("hidden",!!user);
+ $("dashboard").classList.toggle("hidden",!admin);
+ if(!user){status("Sign in using your existing Firebase account.");return}
+ if(!admin){status("Access denied: this account is not the authorized administrator.");await signOut(auth);return}
+ status("Administrator verified. Welcome.");
+ await loadTitles();
+});
+
+$("loginBtn").onclick=async()=>{
+ try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}
+ catch(e){status("Login failed: "+e.message)}
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+
+async function loadTitles(){
+ try{
+ const snap=await getDocs(collection(db,"titles"));
+ $("catalogue").innerHTML=snap.empty?"No titles yet.":snap.docs.map(d=>{
+ const t=d.data();
+ return `<div class="item"><span>${esc(t.title)} (${esc(t.type)})</span><button class="danger" data-delete="${esc(d.id)}">Delete</button></div>`;
+ }).join("");
+ $("catalogue").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeTitle(b.dataset.delete));
+ }catch(e){status("Could not load catalogue: "+e.message)}
+}
+
+async function removeTitle(id){
+ if(!admin||!confirm("Delete this title?"))return;
+ try{await deleteDoc(doc(db,"titles",id));status("Title deleted.");await loadTitles()}
+ catch(e){status("Delete failed: "+e.message)}
+}
+
+$("saveBtn").onclick=async()=>{
+ if(!admin){status("Admin access required.");return}
+ try{
+ const episodes=$("episodes").value.trim()?JSON.parse($("episodes").value):[];
+ if(!Array.isArray(episodes))throw Error("Episodes must be a JSON array.");
+ const title=$("title").value.trim();
+ if(!title)throw Error("Enter a title.");
+ const data={
+ title,type:$("type").value,genre:$("genre").value,
+ poster:$("poster").value.trim(),video:$("video").value.trim(),
+ si:$("si").value.trim(),en:$("en").value.trim(),
+ description:$("description").value.trim(),episodes,
+ published:$("published").checked,createdAt:Date.now()
+ };
+ await addDoc(collection(db,"titles"),data);
+ status("Title saved successfully.");
+ ["title","poster","video","si","en","description","episodes"].forEach(id=>$(id).value="");
+ await loadTitles();
+ }catch(e){status("Save failed: "+e.message)}
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">SECRET CINEMA</string>
+    <string name="tagline">ENTER THE WORLD OF CINEMA</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_movies">Movies</string>
+    <string name="nav_series">Series</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_profile">Profile</string>
+    <string name="cd_app_logo">Secret Cinema logo</string>
+    <string name="cd_search">Search movies and series</string>
+    <string name="cd_profile">Open profile</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_fullscreen">Toggle fullscreen landscape</string>
+    <string name="cd_subtitles">Toggle subtitles</string>
+    <string name="cd_quality">Video quality options</string>
+    <string name="cd_watchlist">Toggle watchlist</string>
+    <string name="cd_favorite">Toggle favorite</string>
+    <string name="cd_share">Share title</string>
+    <string name="unavailable_streaming">Currently unavailable for streaming.</string>
+    <string name="tmdb_attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="guest_mode_label">Guest Mode</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="admin_dashboard">Admin Dashboard</string>
+    <string name="retry">Retry</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+</resources>

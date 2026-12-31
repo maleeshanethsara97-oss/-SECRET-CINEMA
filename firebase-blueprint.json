@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Trusted administrator UID marker document for RBAC checks.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Admin email address." },
+        "grantedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when admin access was granted." }
+      },
+      "required": ["email", "grantedAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Registered user profile and playback preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "User email address (PII, owner or admin only)." },
+        "photoUrl": { "type": "string", "description": "Optional HTTPS avatar URL." },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "User role; regular users cannot escalate." },
+        "preferredLanguage": { "type": "string", "description": "ISO language code preference." },
+        "preferredQuality": { "type": "string", "enum": ["auto", "1080p", "720p", "480p"], "description": "Preferred video quality." },
+        "autoplayTrailers": { "type": "boolean", "description": "Whether trailers autoplay in details." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "SavedTitle": {
+      "title": "Saved Title",
+      "description": "Watchlist or Favorites movie/series reference saved by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "movieId": { "type": "string", "description": "Unique title identifier (e.g. tmdb_m_123 or cc_sintel)." },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"], "description": "Media type." },
+        "title": { "type": "string", "description": "Display title." },
+        "posterUrl": { "type": "string", "description": "HTTPS poster image URL." },
+        "backdropUrl": { "type": "string", "description": "HTTPS backdrop image URL." },
+        "releaseYear": { "type": "string", "description": "4-digit release year." },
+        "rating": { "type": "number", "description": "Vote average rating 0-10." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "movieId", "mediaType", "title", "createdAt"]
+    },
+    "WatchHistoryEntry": {
+      "title": "Watch History Entry",
+      "description": "Recorded playback history and resume progress for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "movieId": { "type": "string", "description": "Unique title identifier." },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"], "description": "Media type." },
+        "title": { "type": "string", "description": "Display title." },
+        "posterUrl": { "type": "string", "description": "HTTPS poster URL." },
+        "backdropUrl": { "type": "string", "description": "HTTPS backdrop URL." },
+        "releaseYear": { "type": "string", "description": "4-digit release year." },
+        "rating": { "type": "number", "description": "Rating 0-10." },
+        "videoUrl": { "type": "string", "description": "Optional authorized HTTPS stream URL for Continue Watching resume." },
+        "subtitleUrl": { "type": "string", "description": "Optional HTTPS WebVTT/SRT subtitle URL." },
+        "licenseType": { "type": "string", "description": "License label (Public Domain, Creative Commons, Authorized)." },
+        "quality": { "type": "string", "description": "Selected playback quality." },
+        "progressMs": { "type": "integer", "description": "Last playback position in milliseconds." },
+        "durationMs": { "type": "integer", "description": "Total duration in milliseconds." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "movieId", "mediaType", "title", "progressMs", "durationMs", "createdAt", "updatedAt"]
+    },
+    "CatalogMovie": {
+      "title": "Catalog Movie",
+      "description": "Administrator-managed legal movie or series record with authorized streaming metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Title of the movie or series." },
+        "overview": { "type": "string", "description": "Synopsis." },
+        "mediaType": { "type": "string", "enum": ["movie", "tv"], "description": "Movie or TV series." },
+        "posterUrl": { "type": "string", "description": "HTTPS poster URL." },
+        "backdropUrl": { "type": "string", "description": "HTTPS banner/backdrop URL." },
+        "releaseYear": { "type": "string", "description": "Release year." },
+        "runtimeMinutes": { "type": "integer", "description": "Runtime in minutes." },
+        "rating": { "type": "number", "description": "Rating 0-10." },
+        "language": { "type": "string", "description": "Original ISO language code." },
+        "genres": { "type": "array", "description": "Bounded list of genre labels (max 10)." },
+        "castNames": { "type": "array", "description": "Bounded list of cast member names (max 20)." },
+        "videoUrl": { "type": "string", "description": "Authorized HTTPS MP4/HLS/DASH video URL." },
+        "subtitleUrl": { "type": "string", "description": "Optional HTTPS WebVTT/SRT subtitle URL." },
+        "trailerUrl": { "type": "string", "description": "Optional HTTPS official trailer URL." },
+        "officialLink": { "type": "string", "description": "Optional HTTPS official viewing link." },
+        "licenseType": { "type": "string", "enum": ["Public Domain", "Creative Commons", "Authorized Upload", "Official Provider Link"], "description": "Legal streaming authorization type." },
+        "qualityOptions": { "type": "array", "description": "Supported quality labels (max 6)." },
+        "featured": { "type": "boolean", "description": "Whether featured on Home hero carousel." },
+        "published": { "type": "boolean", "description": "Whether visible to signed-in users." },
+        "createdBy": { "type": "string", "description": "Admin UID who created the record." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["title", "overview", "mediaType", "licenseType", "featured", "published", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Admin-managed cinema category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Display name." },
+        "slug": { "type": "string", "description": "URL-safe identifier." },
+        "displayOrder": { "type": "integer", "description": "Sort order." },
+        "active": { "type": "boolean", "description": "Visible to signed-in users." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["name", "slug", "displayOrder", "active", "createdAt", "updatedAt"]
+    },
+    "FeaturedItem": {
+      "title": "Featured Item",
+      "description": "Admin-managed Home hero carousel slot.",
+      "type": "object",
+      "properties": {
+        "movieId": { "type": "string", "description": "Target movie identifier." },
+        "title": { "type": "string", "description": "Hero headline." },
+        "subtitle": { "type": "string", "description": "Hero tagline or short overview." },
+        "backdropUrl": { "type": "string", "description": "HTTPS hero backdrop URL." },
+        "displayOrder": { "type": "integer", "description": "Carousel order." },
+        "active": { "type": "boolean", "description": "Visible to signed-in users." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["movieId", "title", "displayOrder", "active", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Trusted administrator registry." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles and preferences (PII protected)." },
+    "/users/{userId}/watchlist/{movieId}": { "schema": { "$ref": "#/entities/SavedTitle" }, "description": "User watchlist." },
+    "/users/{userId}/favorites/{movieId}": { "schema": { "$ref": "#/entities/SavedTitle" }, "description": "User favorites." },
+    "/users/{userId}/history/{movieId}": { "schema": { "$ref": "#/entities/WatchHistoryEntry" }, "description": "User watch history." },
+    "/users/{userId}/continueWatching/{movieId}": { "schema": { "$ref": "#/entities/WatchHistoryEntry" }, "description": "User continue watching resume queue." },
+    "/catalogMovies/{movieId}": { "schema": { "$ref": "#/entities/CatalogMovie" }, "description": "Admin-managed legal streaming catalog." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Admin-managed categories." },
+    "/featured/{slotId}": { "schema": { "$ref": "#/entities/FeaturedItem" }, "description": "Admin-managed featured carousel items." }
+  }
+}
